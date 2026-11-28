@@ -447,6 +447,9 @@ def generate_fewshot_hf(prompt, style, model, tokenizer):
     if style == "hf_chat":
         input_ids = tokenizer.apply_chat_template(
             prompt.chat_messages(), add_generation_prompt=True, return_tensors="pt")
+        # transformers 5 returns a BatchEncoding here (4.x returned the tensor).
+        if not torch.is_tensor(input_ids):
+            input_ids = input_ids["input_ids"]
     else:
         text = prompt.talkie_it_text() if style == "talkie_it" else prompt.completion_text
         input_ids = tokenizer(text, return_tensors="pt").input_ids
